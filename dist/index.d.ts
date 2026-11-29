@@ -224,9 +224,14 @@ interface BackdropProps {
      * @default true
      */
     centered?: boolean;
+    /**
+     * 背景ぼかしを有効化するか - Whether to enable blurred overlay
+     * @default false
+     */
+    blur?: boolean;
 }
 
-declare const Backdrop: ({ sekai, themeMode, open, children, containerComponent, centered, ...rest }: BackdropProps) => React__default.ReactPortal | null;
+declare const Backdrop: ({ sekai, themeMode, open, children, containerComponent, centered, blur, ...rest }: BackdropProps) => React__default.ReactPortal | null;
 
 interface BreadcrumbProps {
     /** ユニークID - Unique identifier */
@@ -426,6 +431,55 @@ interface StylishButtonProps {
 }
 
 declare const StylishButton: ({ sekai, themeMode, children, disabled, arrowIcon, ...rest }: StylishButtonProps) => React__default.JSX.Element;
+
+interface ToggleButtonProps extends Omit<React__default.ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'onClick'> {
+    /** ユニークID - Unique identifier */
+    id?: string;
+    /** クラス名 - Class name */
+    className?: string;
+    /** スタイル - Inline styles */
+    style?: React__default.CSSProperties;
+    /**
+     * セカイカラー - Sekai Color
+     * @see {@link ColorsSekaiKey}
+     * @remark props指定が無い場合、YourSekaiContextからsekaiTheme.palette.sekaiを参照し、contextもない場合はデフォルトのMikuカラーが適用されます。
+     */
+    sekai?: ColorsSekaiKey;
+    /**
+     * テーマモード - Theme Mode
+     * @see {@link PaletteMode}
+     * @remark props指定が無い場合、YourSekaiContextからsekaiTheme.palette.modeを参照し、contextもない場合はデフォルトのlightモードが適用されます。
+     */
+    themeMode?: PaletteMode;
+    /** トグルボタン要素への参照 - Ref for the toggle button element */
+    ref?: React__default.Ref<HTMLButtonElement>;
+    /** チェック状態 - Checked state */
+    checked: boolean;
+    /** チェック状態の変更ハンドラー - Handler for changing the checked state */
+    onChange: (checked: boolean) => void;
+    /** サイドラベルテキスト - Label text */
+    labelText?: string;
+    /**
+     * トグルボタンの向き - Toggle button direction
+     * @default 'horizontal'
+     */
+    direction?: 'horizontal' | 'vertical';
+    /**
+     * ラベルの位置 - Label position
+     * @default 'right' for horizontal, 'bottom' for vertical
+     * @remark
+     * - horizontal 時: 'left' | 'right' (default: 'right') — top/bottom は 'right' にフォールバック
+     * - vertical 時: 'top' | 'bottom' (default: 'bottom') — left/right は 'bottom' にフォールバック
+     */
+    labelPosition?: 'left' | 'right' | 'top' | 'bottom';
+    /**
+     * トグルボタンを無効化するかどうか - Whether to disable the ToggleButton
+     * @default false
+     */
+    disabled?: boolean;
+}
+
+declare const ToggleButton: ({ checked, onChange, labelText, direction, labelPosition, disabled, sekai, themeMode, ...rest }: ToggleButtonProps) => React__default.JSX.Element;
 
 interface CardProps extends React__default.HTMLAttributes<HTMLDivElement> {
     /** ユニークID - Unique identifier */
@@ -716,6 +770,43 @@ type DialogButtonsProps = Pick<DialogProps, 'sekai' | 'themeMode' | 'buttons'> &
     style?: React__default.CSSProperties;
 };
 declare const DialogButtons: ({ sekai, themeMode, buttons, ...rest }: DialogButtonsProps) => React__default.JSX.Element | null;
+
+interface PrskTipsProps {
+    /** ユニークID - Unique identifier */
+    id?: string;
+    /** クラス名 - Class name */
+    className?: string;
+    /** スタイル - Inline styles */
+    style?: React__default.CSSProperties;
+    /**
+     * セカイカラー - Sekai Color
+     * @see {@link ColorsSekaiKey}
+     * @remark props指定が無い場合、YourSekaiContextからsekaiTheme.palette.sekaiを参照し、contextもない場合はデフォルトのMikuカラーが適用されます。
+     */
+    sekai?: ColorsSekaiKey;
+    /**
+     * テーマモード - Theme Mode
+     * @see {@link PaletteMode}
+     * @remark props指定が無い場合、YourSekaiContextからsekaiTheme.palette.modeを参照し、contextもない場合はデフォルトのlightモードが適用されます。
+     */
+    themeMode?: PaletteMode;
+    /** ダイアログの開閉状態 - Open state of the dialog */
+    open: boolean;
+    /** Tipsの内容 - Content of the tips */
+    tipsText: string;
+    /**
+     * オーバーレイを表示するか - Whether to show the overlay backdrop
+     * @default true
+     */
+    withOverlay?: boolean;
+    /**
+     * プロセカTipsダイアログのポータルコンテナ - Portal container for the prsk tips dialog
+     * @default document.body
+     */
+    containerComponent?: HTMLElement;
+}
+
+declare const PrskTips: ({ sekai, themeMode, open, tipsText, containerComponent, withOverlay, ...rest }: PrskTipsProps) => React__default.ReactPortal | null;
 
 interface WindowDialogProps {
     /** ユニークID - Unique identifier */
@@ -1481,6 +1572,121 @@ interface SideMenuProps {
 
 declare const SideMenu: ({ sekai, themeMode, open, onClick, children, pos, containerComponent, ...rest }: SideMenuProps) => React__default.ReactPortal | null;
 
+interface SliderProps {
+    /** ユニークID - Unique identifier */
+    id?: string;
+    /** クラス名 - Class name */
+    className?: string;
+    /** スタイル - Inline styles */
+    style?: React__default.CSSProperties;
+    /**
+     * セカイカラー - Sekai Color
+     * @see {@link ColorsSekaiKey}
+     * @remark props指定が無い場合、YourSekaiContextからsekaiTheme.palette.sekaiを参照し、contextもない場合はデフォルトのMikuカラーが適用されます。
+     */
+    sekai?: ColorsSekaiKey;
+    /**
+     * テーマモード - Theme Mode
+     * @see {@link PaletteMode}
+     * @remark props指定が無い場合、YourSekaiContextからsekaiTheme.palette.modeを参照し、contextもない場合はデフォルトのlightモードが適用されます。
+     */
+    themeMode?: PaletteMode;
+    /** スライダーの値 - Slider value */
+    value: number;
+    /** スライダー初期値 - Slider default value */
+    defaultValue?: number;
+    /**
+     * スライダーの最小値 - Slider minimum value
+     * @default 0
+     */
+    min?: number;
+    /**
+     * スライダーの最大値 - Slider maximum value
+     * @default 100
+     */
+    max?: number;
+    /**
+     * スライダーのステップ値 - Slider step value
+     * @default 1
+     */
+    step?: number;
+    /** スライダーの変更時に呼ばれるコールバック関数 - Callback function called when the slider value changes */
+    onChange?: (value: number) => void;
+    /** スライダーを無効かするかどうか - Whether to disable the slider */
+    disabled?: boolean;
+    /**
+     * スライダーの方向 - Slider orientation
+     * @default 'horizontal'
+     */
+    orientation?: 'horizontal' | 'vertical';
+    /**
+     * スライダーの値を表示するかどうか - Whether to display the slider value
+     * @default false
+     */
+    showValue?: boolean;
+}
+
+declare const Slider: ({ id, className, style, sekai, themeMode, value, defaultValue, min, max, step, onChange, disabled, orientation, showValue, }: SliderProps) => React__default.JSX.Element;
+
+type TabVariant = 'underline' | 'sticky-note';
+interface TabItem {
+    /** タブのラベル - Tab label */
+    label: string;
+    /** タブに表示するアイコン - Tab Icon */
+    icon?: React__default.ReactNode;
+}
+interface TabProps {
+    /** ユニークID - Unique identifier */
+    id?: string;
+    /** クラス名 - Class name */
+    className?: string;
+    /** スタイル - Inline styles */
+    style?: React__default.CSSProperties;
+    /**
+     * セカイカラー - Sekai Color
+     * @see {@link ColorsSekaiKey}
+     * @remark props指定が無い場合、YourSekaiContextからsekaiTheme.palette.sekaiを参照し、contextもない場合はデフォルトのMikuカラーが適用されます。
+     */
+    sekai?: ColorsSekaiKey;
+    /**
+     * テーマモード - Theme Mode
+     * @see {@link PaletteMode}
+     * @remark props指定が無い場合、YourSekaiContextからsekaiTheme.palette.modeを参照し、contextもない場合はデフォルトのlightモードが適用されます。
+     */
+    themeMode?: PaletteMode;
+    /** タブのリスト - List of tabs to render */
+    tabList: TabItem[];
+    /** 現在選択されているタブのindex - Index of the currently selected tab */
+    currentTab: number;
+    /** タブ切り替え時のハンドラー - Handler invoked when the active tab changes */
+    onChange: (value: number) => void;
+    /**
+     * タブの表示バリエーション - Visual variant of the tab
+     * @default 'underline'
+     */
+    variant?: TabVariant;
+}
+interface TabPanelProps {
+    /**
+     * ユニークID - Unique identifier
+     * @remark 対になるTabコンポーネントと同じ値を指定してください。未指定の場合はReact.useIdでフォールバックしますが、Tab側と一致しないためARIA関連付けが機能しません。
+     */
+    id?: string;
+    /** クラス名 - Class name */
+    className?: string;
+    /** スタイル - Inline styles */
+    style?: React__default.CSSProperties;
+    /** パネルの内容 - Panel contents */
+    children: React__default.ReactNode;
+    /** このパネルに対応するタブのindex - Index of the tab this panel belongs to */
+    tabIndex: number;
+    /** 現在選択されているタブのindex - Index of the currently selected tab */
+    currentTab: number;
+}
+
+declare const Tab: ({ id, sekai, themeMode, tabList, currentTab, onChange, variant, ...rest }: TabProps) => React__default.JSX.Element;
+declare const TabPanel: ({ id, children, tabIndex, currentTab, ...rest }: TabPanelProps) => React__default.JSX.Element;
+
 interface MarqueeTextProps {
     /** ユニークID - Unique identifier */
     id?: string;
@@ -1969,7 +2175,6 @@ declare const serializeData: <T>(data: T, visited?: WeakSet<WeakKey>) => unknown
  * @returns {unknown} - The deserialized data
  */
 declare const deserializeData: (data: unknown, visited?: WeakSet<WeakKey>) => unknown;
-declare const deserializeDataWithTemplate: <T>(obj: unknown, template: T, visited?: WeakSet<WeakKey>) => T;
 /**
  * @description Validates if a string is a valid date string (ISO 8601 or other formats recognized by Date.parse)
  * @param dateStr - date string to validate
@@ -1998,5 +2203,5 @@ declare const getFormattedTime: (now: Date, format?: string, locale?: string) =>
  */
 declare const getCustomCurrentTime: (now: Date, pattern?: string) => string;
 
-export { Accordion, AnnotationText, Backdrop, BasicButton, BodyText, Breadcrumb, COLORS_SEKAI_KEYS, Card, CardContent, CardTitle, Carousel, Checkbox, Chip, DARK_MODE, DetailText, Dialog, DialogButtons, DialogTitleHeader, Divider, DoReMeetEffect, Drawer, Dropdown, DropdownContent, HamburgerButton, IntoTheSekai, LIGHT_MODE, List, ListContext, ListItemButton, ListItemText, Loading, MarqueeText, MusicBannerCard, NamePlate, ORIENTATION, OutlineText, Pagination, PictureViewer, PrskLinkCard, ScrollTopButton, SekaiAnnotationText, SekaiBackground, SekaiBodyText, SekaiDetailText, SideMenu, StickyNote, StrongButton, StylishButton, TextArea, TextField, TextLink, Toast, Tooltip, TypewriterText, WindowDialog, XoMikuDialog, XxMikuDialog, YOUR_COLOR_THEME, YOUR_SEKAI_COLOR, YourSekaiContext, YourSekaiProvider, colorSekaiKeyList, colorsSekai, convertHexToRgb, convertHexToRgba, convertHexToRgbaMixWithBlackOrWhite, createSekai, createSharedValueProvider, deserializeData, deserializeDataWithTemplate, fireOnEnterKey, fireOnEscapeKey, fireOnSpaceKey, getCurrentTime, getCustomCurrentTime, getFormattedTime, getSekaiCharacterName, isValidDateString, serializeData, shuffleArray, useCreateSekai, useCurrentTime, useInnerSize, useLocalStorage, useOrientation, useSessionStorage, useTabletSize, useThemeMode };
-export type { AccordionProps, AnnotationTextProps, ArrayElement, BackdropProps, BasicButtonProps, BodyTextProps, BreadcrumbProps, CardContentProps, CardProps, CardTitleProps, CarouselProps, CarouselSize, CheckboxProps, ChipProps, ColorsSekai, ColorsSekaiCode, ColorsSekaiKey, DeepPartial, DeepRequired, DetailTextProps, DialogButton, DialogButtonsProps, DialogProps, DialogTitleHeaderProps, DividerProps, DoReMeetEffectProps, DrawerProps, DropdownOption, DropdownProps, HamburgerButtonProps, IntoTheSekaiProps, ListItemButtonProps, ListItemTextProps, ListProps, LoadingProps, MarqueeTextProps, MusicBannerCardProps, NamePlateProps, Orientation, OutlineTextProps, PaginationProps, PaletteMode, PartialBy, PictureViewerProps, PrskLinkCardProps, RequiredBy, ScrollTopButtonProps, SekaiAnnotationTextProps, SekaiBackgroundProps, SekaiBodyTextProps, SekaiDetailTextProps, SekaiTheme, SekaiThemeProps, SharedValueContextProps, SharedValueProviderProps, SideMenuProps, StickyNoteProps, StrongButtonProps, StylishButtonProps, TextAreaProps, TextFieldProps, TextLinkProps, ToastProps, TooltipProps, TypewriterTextOptions, TypewriterTextProps, ValueOf, WindowDialogProps, XoMikuDialogProps, XxMikuDialogProps, YourSekaiContextProps, YourSekaiOptions, YourSekaiProviderProps };
+export { Accordion, AnnotationText, Backdrop, BasicButton, BodyText, Breadcrumb, COLORS_SEKAI_KEYS, Card, CardContent, CardTitle, Carousel, Checkbox, Chip, DARK_MODE, DetailText, Dialog, DialogButtons, DialogTitleHeader, Divider, DoReMeetEffect, Drawer, Dropdown, DropdownContent, HamburgerButton, IntoTheSekai, LIGHT_MODE, List, ListContext, ListItemButton, ListItemText, Loading, MarqueeText, MusicBannerCard, NamePlate, ORIENTATION, OutlineText, Pagination, PictureViewer, PrskLinkCard, PrskTips, ScrollTopButton, SekaiAnnotationText, SekaiBackground, SekaiBodyText, SekaiDetailText, SideMenu, Slider, StickyNote, StrongButton, StylishButton, Tab, TabPanel, TextArea, TextField, TextLink, Toast, ToggleButton, Tooltip, TypewriterText, WindowDialog, XoMikuDialog, XxMikuDialog, YOUR_COLOR_THEME, YOUR_SEKAI_COLOR, YourSekaiContext, YourSekaiProvider, colorSekaiKeyList, colorsSekai, convertHexToRgb, convertHexToRgba, convertHexToRgbaMixWithBlackOrWhite, createSekai, createSharedValueProvider, deserializeData, fireOnEnterKey, fireOnEscapeKey, fireOnSpaceKey, getCurrentTime, getCustomCurrentTime, getFormattedTime, getSekaiCharacterName, isValidDateString, serializeData, shuffleArray, useCreateSekai, useCurrentTime, useInnerSize, useLocalStorage, useOrientation, useSessionStorage, useTabletSize, useThemeMode };
+export type { AccordionProps, AnnotationTextProps, ArrayElement, BackdropProps, BasicButtonProps, BodyTextProps, BreadcrumbProps, CardContentProps, CardProps, CardTitleProps, CarouselProps, CarouselSize, CheckboxProps, ChipProps, ColorsSekai, ColorsSekaiCode, ColorsSekaiKey, DeepPartial, DeepRequired, DetailTextProps, DialogButton, DialogButtonsProps, DialogProps, DialogTitleHeaderProps, DividerProps, DoReMeetEffectProps, DrawerProps, DropdownOption, DropdownProps, HamburgerButtonProps, IntoTheSekaiProps, ListItemButtonProps, ListItemTextProps, ListProps, LoadingProps, MarqueeTextProps, MusicBannerCardProps, NamePlateProps, Orientation, OutlineTextProps, PaginationProps, PaletteMode, PartialBy, PictureViewerProps, PrskLinkCardProps, PrskTipsProps, RequiredBy, ScrollTopButtonProps, SekaiAnnotationTextProps, SekaiBackgroundProps, SekaiBodyTextProps, SekaiDetailTextProps, SekaiTheme, SekaiThemeProps, SharedValueContextProps, SharedValueProviderProps, SideMenuProps, SliderProps, StickyNoteProps, StrongButtonProps, StylishButtonProps, TabItem, TabPanelProps, TabProps, TabVariant, TextAreaProps, TextFieldProps, TextLinkProps, ToastProps, ToggleButtonProps, TooltipProps, TypewriterTextOptions, TypewriterTextProps, ValueOf, WindowDialogProps, XoMikuDialogProps, XxMikuDialogProps, YourSekaiContextProps, YourSekaiOptions, YourSekaiProviderProps };

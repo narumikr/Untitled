@@ -45,6 +45,13 @@ describe('serializeData', () => {
     arr.push(arr)
     expect(() => serializeData(arr)).toThrow('Circular reference detected')
   })
+
+  it('__proto__ を own property として持つオブジェクトのキーを保持する', () => {
+    const src = Object.fromEntries([['__proto__', new Date('2024-01-01T00:00:00.000Z')]])
+    const result = serializeData(src) as Record<string, unknown>
+    expect(Object.keys(result)).toEqual(['__proto__'])
+    expect(result['__proto__']).toBe('2024-01-01T00:00:00.000Z')
+  })
 })
 
 describe('deserializeData', () => {
@@ -84,12 +91,43 @@ describe('deserializeData', () => {
     expect(deserializeData('not-a-date')).toBe('not-a-date')
   })
 
+  it('yyyy-mm-dd 形式の文字列は Date に変換されず文字列のまま返す', () => {
+    expect(deserializeData('2024-01-01')).toBe('2024-01-01')
+    expect(deserializeData('2024-12-31')).toBe('2024-12-31')
+  })
+
   it('循環参照オブジェクトでエラーをスローする', () => {
     const obj: Record<string, unknown> = { a: 1 }
     obj.self = obj
     expect(() => deserializeData(obj)).toThrow(
       'Circular reference detected during deserialization',
     )
+  })
+
+  it('__proto__ を own property として持つオブジェクトのキーを保持する', () => {
+    const src = Object.fromEntries([['__proto__', '2024-01-01T00:00:00.000Z']])
+    const result = deserializeData(src) as Record<string, unknown>
+    expect(Object.keys(result)).toEqual(['__proto__'])
+    expect(result['__proto__']).toBeInstanceOf(Date)
+    expect((result['__proto__'] as Date).toISOString()).toBe('2024-01-01T00:00:00.000Z')
+  })
+})
+
+describe('isValidDateString', () => {
+  it('Tと時刻を含むISO文字列をtrueと判定する', () => {
+    expect(isValidDateString('2024-01-15T10:30:00.000Z')).toBe(true)
+    expect(isValidDateString('2024-01-15T10:30:00Z')).toBe(true)
+    expect(isValidDateString('2024-01-15T10:30:00')).toBe(true)
+  })
+
+  it('yyyy-mm-dd 形式はfalseと判定する', () => {
+    expect(isValidDateString('2024-01-01')).toBe(false)
+    expect(isValidDateString('2024-12-31')).toBe(false)
+  })
+
+  it('日付でない文字列はfalseと判定する', () => {
+    expect(isValidDateString('hello')).toBe(false)
+    expect(isValidDateString('')).toBe(false)
   })
 })
 
@@ -101,10 +139,7 @@ function deepEqualArrays(a: unknown[], b: unknown[]): boolean {
   return a.every((val, i) => deepEqualWithDates(val, b[i]))
 }
 
-function deepEqualObjects(
-  a: Record<string, unknown>,
-  b: Record<string, unknown>,
-): boolean {
+function deepEqualObjects(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
   const keysA = Object.keys(a)
   const keysB = Object.keys(b)
   if (keysA.length !== keysB.length) return false
