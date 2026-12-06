@@ -20,12 +20,13 @@ export default [
   {
     files: ['**/*.ts', '**/*.tsx'],
     plugins: {
-      react,
+      // react, import and jsx-a11y do not support ESLint 10 yet, so wrap them with the compat layer
+      'react': fixupPluginRules(react),
       'unused-imports': unusedImports,
       'react-hooks': reactHooks,
       '@typescript-eslint': tsPlugin,
       'import': fixupPluginRules(_import),
-      'jsx-a11y': jsxA11Y,
+      'jsx-a11y': fixupPluginRules(jsxA11Y),
     },
     languageOptions: {
       parser: tsParser,
