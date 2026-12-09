@@ -8,7 +8,6 @@ import typescript from '@rollup/plugin-typescript'
 import postcss from 'rollup-plugin-postcss'
 import image from '@rollup/plugin-image'
 import svgr from '@svgr/rollup'
-import copy from 'rollup-plugin-copy'
 import tsconfigPaths from 'rollup-plugin-tsconfig-paths'
 import babel from '@rollup/plugin-babel'
 import dts from 'rollup-plugin-dts'
@@ -17,6 +16,19 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'))
+
+/**
+ * Copies a single file into the dest directory after the build
+ */
+const copyFile = (src, dest) => {
+  return {
+    name: 'copy-file',
+    buildEnd() {
+      fs.mkdirSync(dest, { recursive: true })
+      fs.copyFileSync(src, path.join(dest, path.basename(src)))
+    },
+  }
+}
 
 /**
  * Automatically adds 'use client' directive to modules matching specific patterns
@@ -106,9 +118,7 @@ export default [
       image(),
       svgr(),
       setUseClientDirective(),
-      copy({
-        targets: [{ src: 'src/styles/sekai-colors.css', dest: 'dist/color' }],
-      }),
+      copyFile('src/styles/sekai-colors.css', 'dist/color'),
     ],
   },
   {
